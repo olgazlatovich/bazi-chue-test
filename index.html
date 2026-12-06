@@ -70,6 +70,8 @@ body.archive-open{overflow:hidden}.saved-head{flex-wrap:nowrap}.saved-head .smal
 .pillar .branch.is-void{background:#e5e5e9;color:#73727a;print-color-adjust:exact;-webkit-print-color-adjust:exact}.void-note{margin:12px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:5px 12px;font-size:12px;line-height:1.45;color:#6e6579}.void-note .void-key{display:inline-block;width:12px;height:12px;background:#e5e5e9;border:1px solid #b7b5bf;border-radius:3px;vertical-align:-1px;margin-right:5px}.void-note .void-pair{font-weight:650;color:#73727a;white-space:nowrap}
 /* 2.8: compact 12 Qi phases below natal hidden stems */
 .pillar{display:flex;flex-direction:column}.pillar .hiddenstems{margin-bottom:7px}.qi-phase{margin-top:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#f0e7f5;border-radius:7px;padding:5px 2px;min-height:57px;color:#663484;font-size:11px;line-height:1.18;overflow-wrap:normal;hyphens:manual}.qi-number{font-weight:800;font-size:13px}.qi-name{font-weight:600}.qi-legend{font-size:11px;color:var(--muted);margin:7px 0 0;text-align:center}@media(max-width:600px){.qi-phase{font-size:9px;min-height:57px}.qi-number{font-size:12px}}@media(max-width:355px){.qi-phase{font-size:8px}}@media print{.qi-phase{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+/* 2.9.1: day and year symbolic stars, natal four pillars only */
+.star-row{display:flex;align-items:center;gap:9px;margin:6px 0;font-size:14px;line-height:1.3}.star-branches{display:flex;gap:3px;min-width:32px;flex-shrink:0}.star-symbol{font-size:23px;font-weight:700;text-align:center;min-width:29px;padding:3px;background:#f3ecf7;border-radius:6px}.star-name{min-width:0;flex:1}.star-place{display:block;font-size:11px;color:#776782;margin-top:2px}.star-empty{font-size:14px;color:#776782}
 </style>
 </head>
 <body>
@@ -132,6 +134,7 @@ body.archive-open{overflow:hidden}.saved-head{flex-wrap:nowrap}.saved-head .smal
   <div class="highlight" id="activeStem"></div>
   <div class="reference-block"><h3>10 божеств 十神</h3><div class="gods-grid" id="tenGods"></div><p class="reference-note">Цветные — присутствуют в карте, серые — отсутствуют.</p></div>
   <div class="reference-block"><h3>Полезный бог 用神</h3><div id="usefulGods"></div></div>
+  <div class="reference-block"><h3>Символические звёзды 神煞</h3><div id="symbolicStars"></div></div>
   <details class="save-card-form" id="saveCardDetails"><summary id="saveCardSummary">＋ Добавить в «Мои карты»</summary>
     <div class="save-fields"><label class="lab" for="cardName">Имя карты</label>
     <div class="save-row"><input id="cardName" placeholder="Например: Анна" maxlength="70" autocomplete="off" /><button type="button" class="button secondary" id="saveToLibrary">Сохранить в архив</button></div>
@@ -158,7 +161,7 @@ body.archive-open{overflow:hidden}.saved-head{flex-wrap:nowrap}.saved-head .smal
 </section>
 <p class="foot"><strong>О точности расчёта.</strong> Солнечные переходы определены астрономически по положению Солнца и хранятся в UTC. Для рождения учитываются координаты города, исторический часовой пояс и поправка на истинное солнечное время. Год меняется в момент зимнего солнцестояния, день — в 23:00 по солнечному времени. Для дат до 1970 года исторические правила времени некоторых регионов могут быть неполными: результат следует сверить с архивными данными. Для пограничных случаев возможны различия порядка минуты между астрономическими моделями.</p>
 <div class="ver">Геопоиск: Open-Meteo / GeoNames. При отсутствии связи доступны встроенные города. Историческое время: IANA.</div>
-<div class="ver">Версия 2.8 (тест) · 1900–2050 · Школа стиля Чуе</div>
+<div class="ver">Версия 2.9.1 (тест) · 1900–2050 · Школа стиля Чуе</div>
 </main>
 <script>
 'use strict';
@@ -346,10 +349,51 @@ function referenceData(r){
 }
 function renderReferences(r){const data=referenceData(r);$('tenGods').innerHTML=data.gods.map(g=>`<div class="god-entry${g.present?'':' absent'}"><span class="god-symbol"${g.present?' style="color:'+ELEMENT_COLORS[STEMS.indexOf(g.stem)]+'"':''}>${g.stem}</span><span>${g.name}</span></div>`).join('');$('usefulGods').innerHTML=data.useful.length?data.useful.map(u=>{const idx=STEMS.indexOf(u.stem),color=ELEMENT_COLORS[idx];return `<div class="useful-row"><span class="useful-symbol" style="color:${color}">${u.stemPresent?u.stem:''}${u.branches.length?' '+u.branches.join(' '):''}</span><span>${STEM_NAMES[idx]}${u.branches.length?' · '+u.branches.map(b=>BRANCH_NAMES[BRANCHES.indexOf(b)]).join(', '):''}</span></div>`}).join(''):'<div class="useful-empty">В натальной карте отсутствует</div>';}
 
+// Chue tables supplied by the user. Day stem, day branch and natal year branch; four natal pillars only.
+const STAR_STEM_RULES=[
+ ['Благородный человек',['未丑','申子','酉亥','酉亥','未丑','申子','未丑','寅午','卯巳','卯巳']],
+ ['Академическая звезда',['巳','午','申','酉','申','酉','亥','子','寅','卯']],
+ ['Звезда власти (Овечий нож)',['卯','辰寅','午','未巳','午','未巳','酉','戌申','子','丑亥']],
+ ['Звезда удачи',['寅','卯','巳','午','巳','午','申','酉','亥','子']]
+];
+const STAR_BRANCH_GROUPS=['申子辰','寅午戌','巳酉丑','亥卯未'];
+const STAR_BRANCH_RULES=[
+ ['Звезда лидера',['子','午','酉','卯']],
+ ['Цветущий балдахин',['辰','戌','丑','未']],
+ ['Лошадь путешествий',['寅','申','亥','巳']],
+ ['Звезда забывчивости',['亥','巳','申','寅']],
+ ['Цветок персика',['酉','卯','午','子']]
+];
+const STAR_YEAR_SEASON_GROUPS=['子丑亥','寅卯辰','巳午未','申酉戌'];
+const STAR_YEAR_LONELINESS_MALE=['寅','巳','申','亥'];
+const STAR_YEAR_LONELINESS_FEMALE=['戌','丑','辰','未'];
+// Indexed by natal year branch: 子丑寅卯辰巳午未申酉戌亥.
+const STAR_YEAR_DEPLETION_MATCH='未申酉戌亥子丑寅卯辰巳午';
+const STAR_YEAR_DEPLETION_OPPOSITE='巳午未申酉戌亥子丑寅卯辰';
+function yearStarRules(r){
+ const y=r.year.zhiIdx, branch=BRANCHES[y], male=r.sex==='male';
+ const season=STAR_YEAR_SEASON_GROUPS.findIndex(g=>g.includes(branch));
+ const same=male===(r.year.ganIdx%2===0);
+ const group=STAR_BRANCH_GROUPS.findIndex(g=>g.includes(branch));
+ return [
+  [male?'Звезда одиночества у мужчин':'Женщина спит одна',(male?STAR_YEAR_LONELINESS_MALE:STAR_YEAR_LONELINESS_FEMALE)[season]],
+  ['Большое истощение (Исходное созвездие)',(same?STAR_YEAR_DEPLETION_MATCH:STAR_YEAR_DEPLETION_OPPOSITE)[y]],
+  ['Лошадь путешествий (от года)',STAR_BRANCH_RULES[2][1][group]]
+ ];
+}
+function symbolicStarData(r){
+ const positions=[['Час',r.hour],['День',r.day],['Месяц',r.month],['Год',r.year]];
+ const group=STAR_BRANCH_GROUPS.findIndex(g=>g.includes(BRANCHES[r.day.zhiIdx]));
+ const rules=[...STAR_STEM_RULES.map(([n,b])=>[n,b[r.day.ganIdx]]),...STAR_BRANCH_RULES.map(([n,b])=>[n==='Лошадь путешествий'?n+' (от дня)':n,b[group]]),...yearStarRules(r)];
+ return rules.map(([name,branches])=>({name,matches:[...branches].map(branch=>({branch,positions:positions.filter(([,p])=>BRANCHES[p.zhiIdx]===branch).map(([label])=>label)})).filter(m=>m.positions.length)})).filter(s=>s.matches.length);
+}
+function starColor(branch){return ELEMENT_COLORS[({子:8,丑:4,寅:0,卯:0,辰:4,巳:2,午:2,未:4,申:6,酉:6,戌:4,亥:8})[branch]];}
+function renderSymbolicStars(r){const stars=symbolicStarData(r);$('symbolicStars').innerHTML=stars.length?stars.map(s=>`<div class="star-row"><div class="star-branches">${s.matches.map(m=>`<span class="star-symbol" style="color:${starColor(m.branch)}">${m.branch}</span>`).join('')}</div><div class="star-name">${s.name}<span class="star-place">${s.matches.map(m=>(s.matches.length>1?m.branch+': ':'')+m.positions.join(', ')).join(' · ')}</span></div></div>`).join(''):'<div class="star-empty">В натальной карте отсутствуют</div>';}
+
 function render(r,civil){$('resultMeta').textContent=`${fmt2(civil.d)}.${fmt2(civil.mo)}.${civil.y} · ${fmt2(civil.h)}:${fmt2(civil.mi)} · ${r.place.name}`;
  const vacancy=natalVoidData(r);$('pillars').innerHTML=[pillarHtml('ДЖ',r.house,null,vacancy.flags[0],r.day.ganIdx),pillarHtml('Час',r.hour,null,vacancy.flags[1],r.day.ganIdx),pillarHtml('День',r.day,null,vacancy.flags[2],r.day.ganIdx),pillarHtml('Месяц',r.month,r.active,vacancy.flags[3],r.day.ganIdx),pillarHtml('Год',r.year,null,vacancy.flags[4],r.day.ganIdx)].join('');$('voidDay').textContent=[...vacancy.byDay].join(' ');$('voidYear').textContent=[...vacancy.byYear].join(' ');
  const activeIdx=STEMS.indexOf(r.active);$('activeStem').innerHTML=`<div class="hlhead">Доминирующий скрытый ствол месяца рождения</div><div class="hlbody"><span style="color:${ELEMENT_COLORS[activeIdx]};font-size:27px;margin-right:8px">${r.active}</span> ${STEM_NAMES[activeIdx]}</div><div class="hlsub">Ветвь месяца — ${BRANCHES[r.month.zhiIdx]} (${BRANCH_NAMES[r.month.zhiIdx]}). Прошло ${r.elapsedDays.toFixed(2)} суток с точного начала солнечного месяца. Остальные СНС месяца показаны в его столбце.</div>`;
- renderReferences(r);
+ renderReferences(r);renderSymbolicStars(r);
  const near=$('nearTransition');near.hidden=r.nearestMinutes>2;near.textContent='Внимание: рождение очень близко к астрономической границе. Уточни время рождения до минуты и проверь по независимым эфемеридам.';
 }
 function share(){if(!currentResult)return;const r=currentResult, str=`Карта БаЦзы школы Чуе: ДЖ ${ganZhi(r.house.ganIdx,r.house.zhiIdx)}, час ${ganZhi(r.hour.ganIdx,r.hour.zhiIdx)}, день ${ganZhi(r.day.ganIdx,r.day.zhiIdx)}, месяц ${ganZhi(r.month.ganIdx,r.month.zhiIdx)}, год ${ganZhi(r.year.ganIdx,r.year.zhiIdx)}. СНС месяца: ${r.active}.\nКитайская астрология по-русски\nОльга Кобелева\nTelegram / Instagram: @astrol_ok`;const link=location.protocol.startsWith('http')?location.href.split('#')[0]:'https://t.me/AstrolOK_StarsBot';window.open('https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent(str),'_blank','noopener,noreferrer')}
